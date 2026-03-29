@@ -3,7 +3,10 @@ import os
 from datetime import datetime
 from config import GEMINI_API_KEY, PASTA_INFRACOES
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+client = genai.Client(
+    api_key=GEMINI_API_KEY,
+    http_options={"api_version": "v1alpha"},
+)
 
 
 def contar_infracoes() -> int:
@@ -28,7 +31,7 @@ Não use "multa" ou "punição". Tom técnico e construtivo. Resposta em portugu
 """
 
     resposta = client.models.generate_content(
-        model="gemini-1.5-flash",
+        model="gemini-2.5-flash",
         contents=prompt,
     )
 

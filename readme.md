@@ -1,48 +1,118 @@
-# 🏙️ Smart City Analytics: Monitoramento de Mobilidade na Terceira Ponte (ES)
+# Smart City Analytics: Monitoramento de Mobilidade na Terceira Ponte (ES)
 
 Por **Vinícius Krebs**
 
 ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-00FFAA?style=for-the-badge&logo=ultralytics&logoColor=black)
 ![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![WebSocket](https://img.shields.io/badge/WebSocket-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75C2?style=for-the-badge&logo=googlegemini&logoColor=white)
 
-## 📋 Sobre o Projeto
-Este projeto implementa um sistema de **Visão Computacional de ponta a ponta** para monitorar e auditar a fluidez da faixa exclusiva (Linha Verde) na Terceira Ponte, conectando Vitória e Vila Velha. 
+## Sobre o Projeto
 
-A solução não apenas detecta invasões, mas atua como uma camada de inteligência de tráfego, diferenciando veículos autorizados de infrações em tempo real, gerando relatórios executivos automatizados via IA Generativa e apresentando os dados em um dashboard analítico.
+Sistema de **Visão Computacional ponta a ponta** para monitorar e auditar a faixa exclusiva de ônibus (Linha Verde) na Terceira Ponte, conectando Vitória e Vila Velha (ES).
 
-## 🛠️ Arquitetura da Solução
-O sistema foi construído em uma arquitetura de 4 pilares:
+O sistema não apenas detecta invasões — ele diferencia veículos autorizados (táxis, emergência) de infrações reais usando um pipeline de 2 estágios, gera relatórios executivos via IA Generativa e exibe tudo em um dashboard real-time.
 
-1.  **Ingestão Automática:** Web scraping em tempo real das câmeras da CETURB utilizando Playwright para bypass de autenticação e coleta de frames.
-2.  **Visão Computacional (Deep Learning):** * **Estágio 1:** Detecção baseada em YOLOv8 para identificação de veículos em Regiões de Interesse (ROI) configuráveis.
-    * **Estágio 2 (Auditoria):** Modelo customizado treinado para classificar "Luminosos de Táxi" e "Giroflex", reduzindo falsos positivos em veículos autorizados.
-3.  **IA Generativa (LLM):** Integração com a API do Google Gemini para transformar dados brutos de invasões em relatórios analíticos sobre "Taxa de Integridade da Via" e sugestões de engenharia de tráfego.
-4.  **Interface e API:** Backend em FastAPI e Frontend em Streamlit para visualização de métricas e galeria de auditoria.
+## Arquitetura
 
-## 🚀 Tecnologias Utilizadas
-* **Linguagem:** Python 3.12
-* **Visão Computacional:** OpenCV, Ultralytics YOLOv8
-* **Deep Learning Training:** Roboflow & Google Colab (GPU)
-* **IA Generativa:** Google Gemini API (Model 1.5 Flash)
-* **Web Automation:** Playwright
-* **Backend:** FastAPI & Uvicorn
-* **Dashboard:** Streamlit & Pandas
+```
+Câmeras CETURB
+      │
+      ▼
+Playwright (token automático)
+      │
+      ▼
+Estágio 1 — YOLOv8 (Vigia)
+  Detecta veículos dentro do ROI da faixa exclusiva
+      │
+      ▼
+Estágio 2 — Modelo Customizado (Auditor)
+  Classifica luminoso de táxi / giroflex → isenta falsos positivos
+      │
+      ▼
+┌─────────────────────────────────┐
+│  FastAPI + WebSocket            │
+│  • Dashboard real-time (HTML)   │
+│  • Relatório via Gemini API     │
+│  • Galeria de detecções         │
+└─────────────────────────────────┘
+```
 
-## 📊 Principais Funcionalidades
-* [x] Captura autônoma de imagens com renovação de token.
-* [x] Filtro de auditoria para Táxis e Veículos de Emergência.
-* [x] Cálculo automático de Taxa de Integridade da via.
-* [x] Geração de relatórios executivos em linguagem natural.
-* [x] Painel visual com galeria das últimas detecções.
+## Tecnologias
 
-## ⚙️ Como Executar
-1. Instale as dependências: `pip install -r requirements.txt`
-2. Configure sua `CHAVE_API` do Google Cloud no arquivo de configuração.
-3. Execute o monitor: `python auditor_final.py`
-4. Inicie o Dashboard: `streamlit run app_visual.py`
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | Python 3.10 |
+| Visão Computacional | OpenCV, Ultralytics YOLOv8 |
+| Treinamento | Roboflow + Google Colab (GPU) |
+| Web Scraping | Playwright (renovação automática de token) |
+| IA Generativa | Google Gemini API (gemini-2.5-flash) |
+| Backend / API | FastAPI + Uvicorn |
+| Real-time | WebSocket nativo |
+| Frontend | HTML + Chart.js (sem framework) |
+
+## Funcionalidades
+
+* [x] Captura autônoma das câmeras com renovação automática de token
+* [x] Pipeline de 2 estágios: detecção + auditoria de veículos autorizados
+* [x] Suporte a múltiplas câmeras com ROI configurável por câmera
+* [x] Dashboard real-time via WebSocket (atualiza a cada 5s sem recarregar)
+* [x] Gráfico de invasões por câmera com dados reais
+* [x] Relatório executivo gerado por IA Generativa (Gemini)
+* [x] Galeria das últimas detecções com imagens isoladas da ROI
+
+## Como Executar
+
+**1. Clone e instale as dependências**
+```bash
+git clone <repo>
+cd terceira-ponte-auditoria
+pip install -r requirements.txt
+playwright install chromium
+```
+
+**2. Configure a API Key**
+
+Crie um arquivo `.env` na raiz do projeto:
+```
+GEMINI_API_KEY=sua_chave_aqui
+```
+Gere sua chave em: https://aistudio.google.com/apikey
+
+**3. Execute o pipeline de auditoria**
+```bash
+python auditor_final.py
+```
+Abre duas janelas com as câmeras ao vivo. Pressione `q` para encerrar.
+
+**4. Suba o dashboard real-time**
+```bash
+uvicorn main:app --reload
+```
+Acesse **http://localhost:8000** — o dashboard atualiza automaticamente.
+
+**5. (Opcional) Gere apenas o relatório**
+```bash
+python report_generator.py
+```
+
+## Estrutura do Projeto
+
+```
+terceira-ponte-auditoria/
+├── .env                    ← API keys (não vai pro git)
+├── .gitignore
+├── requirements.txt
+├── config.py               ← configurações centralizadas
+├── auditor_final.py        ← pipeline principal (Playwright + YOLOv8 2 estágios)
+├── coletor_dataset.py      ← coleta de dataset para treinamento
+├── detector.py             ← teste com foto estática
+├── report_generator.py     ← módulo Gemini (reutilizável pela API)
+├── main.py                 ← FastAPI + WebSocket + serve o dashboard
+└── index.html              ← dashboard real-time (HTML + Chart.js)
+```
 
 ---
-*Este projeto foi desenvolvido com foco em demonstrar competências de Engenharia de Dados, Computer Vision e Inteligência Artificial aplicadas a problemas reais de Mobilidade Urbana.*
+
+*Projeto desenvolvido para demonstrar competências em Engenharia de Dados, Computer Vision e IA Generativa aplicadas a problemas reais de Mobilidade Urbana.*
