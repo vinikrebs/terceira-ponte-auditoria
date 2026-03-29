@@ -28,7 +28,7 @@ Não use "multa" ou "punição". Tom técnico e construtivo. Resposta em portugu
 """
 
     resposta = client.models.generate_content(
-        model="gemini-2.0-flash",
+        model="gemini-1.5-flash",
         contents=prompt,
     )
 
