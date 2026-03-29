@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+streamlit
+pandas
+opencv-python
+numpy
+ultralytics
+playwright
+google-generativeai
+python-dotenv
+requests
