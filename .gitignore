@@ -1,0 +1,21 @@
+# Segredos — nunca versionar
+.env
+
+# Modelos treinados (arquivos grandes, não vão pro git)
+*.pt
+
+# Dados gerados pelo sistema
+infracoes_linha_verde/
+dataset_taxis_recortados/
+Relatorio_SmartCity_*.txt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# IDEs
+.vscode/
+.idea/
