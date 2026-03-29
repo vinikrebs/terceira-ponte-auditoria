@@ -1,9 +1,9 @@
-import google.generativeai as genai
+from google import genai
 import os
 from datetime import datetime
-from config import GEMINI_API_KEY, PASTA_INFRACOES, FLUXO_ESTIMADO
+from config import GEMINI_API_KEY, PASTA_INFRACOES
 
-genai.configure(api_key=GEMINI_API_KEY)
+client = genai.Client(api_key=GEMINI_API_KEY)
 
 
 def contar_infracoes() -> int:
@@ -14,32 +14,27 @@ def contar_infracoes() -> int:
 
 def gerar_relatorio() -> dict:
     qtd = contar_infracoes()
-    integridade = ((FLUXO_ESTIMADO - qtd) / FLUXO_ESTIMADO) * 100
     data_hoje = datetime.now().strftime("%d/%m/%Y")
 
     prompt = f"""
-Você é um Especialista em Mobilidade Urbana e Engenheiro de Dados focado em Smart Cities.
-Escreva um relatório executivo formal sobre a "Linha Verde" da Terceira Ponte, Espírito Santo, referente ao dia {data_hoje}.
+Você é um analista de mobilidade urbana e Smart Cities.
+Com base nos dados abaixo, escreva um resumo executivo curto (máximo 5 bullet points).
 
-Dados extraídos pelo modelo de Deep Learning (YOLOv8 + Classificador Customizado):
-- Invasões detectadas na faixa exclusiva: {qtd} veículos de passeio.
-- Fluxo total analisado: {FLUXO_ESTIMADO} veículos.
-- Taxa de Integridade da Via: {integridade:.1f}%.
+Dados do sistema de Visão Computacional (YOLOv8) — Linha Verde, Terceira Ponte (ES) — {data_hoje}:
+- {qtd} invasões de veículos de passeio detectadas na faixa exclusiva de ônibus.
 
-Diretrizes:
-1. Crie um título profissional focado em Smart Cities.
-2. Apresente os números com bullet points.
-3. Explique como a IA ajuda a Prefeitura e a CETURB a tomarem decisões data-driven.
-4. Tom técnico e construtivo. Não use "multa" ou "punição". Foco em otimização de fluxo.
+Foque no impacto no transporte público e como IA ajuda a CETURB a decidir com dados.
+Não use "multa" ou "punição". Tom técnico e construtivo. Resposta em português.
 """
 
-    modelo = genai.GenerativeModel("gemini-2.5-flash")
-    resposta = modelo.generate_content(prompt)
+    resposta = client.models.generate_content(
+        model="gemini-2.0-flash",
+        contents=prompt,
+    )
 
     return {
         "data": data_hoje,
         "invasoes": qtd,
-        "taxa_integridade": round(integridade, 1),
         "relatorio": resposta.text,
     }
 

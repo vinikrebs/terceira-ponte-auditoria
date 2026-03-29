@@ -2,15 +2,15 @@ import streamlit as st
 import os
 import pandas as pd
 from datetime import datetime
-from config import PASTA_INFRACOES, FLUXO_ESTIMADO
+from collections import Counter
+from config import PASTA_INFRACOES
 from report_generator import gerar_relatorio
 
 st.set_page_config(page_title="Smart City - Terceira Ponte", layout="wide")
 
 st.title("Monitoramento de Mobilidade Urbana")
-st.subheader("Análise de Fluidez e Integridade da Linha Verde — Terceira Ponte (ES)")
+st.subheader("Auditoria da Linha Verde — Terceira Ponte (ES)")
 
-# --- Sidebar ---
 st.sidebar.header("Configurações do Sistema")
 st.sidebar.success("Sistema Online")
 st.sidebar.date_input("Data da Análise", datetime.now())
@@ -21,13 +21,18 @@ if os.path.exists(PASTA_INFRACOES):
     arquivos = sorted([f for f in os.listdir(PASTA_INFRACOES) if f.endswith(".jpg")], reverse=True)
 
 qtd_invasoes = len(arquivos)
-taxa_integridade = ((FLUXO_ESTIMADO - qtd_invasoes) / FLUXO_ESTIMADO) * 100
+
+# Extrai câmera do nome do arquivo: INFRACAO_{camera}_{timestamp}.jpg
+def extrair_camera(nome):
+    partes = nome.replace("INFRACAO_", "").rsplit("_", 2)
+    return partes[0] if partes else "Desconhecida"
+
+contagem_por_camera = Counter(extrair_camera(f) for f in arquivos)
 
 # --- Métricas ---
-col1, col2, col3 = st.columns(3)
-col1.metric("Invasões Detectadas", qtd_invasoes, delta="-5% vs ontem", delta_color="inverse")
-col2.metric("Taxa de Integridade", f"{taxa_integridade:.1f}%")
-col3.metric("Fluxo Total Estimado", f"{FLUXO_ESTIMADO:,}")
+col1, col2 = st.columns(2)
+col1.metric("Invasões Detectadas Hoje", qtd_invasoes)
+col2.metric("Câmeras Monitoradas", len(contagem_por_camera) or 2)
 
 st.divider()
 
@@ -35,12 +40,12 @@ st.divider()
 c1, c2 = st.columns([1, 1])
 
 with c1:
-    st.write("### Composição do Fluxo")
-    dados = pd.DataFrame({
-        "Categoria": ["Uso Correto", "Invasões Detectadas"],
-        "Quantidade": [FLUXO_ESTIMADO - qtd_invasoes, qtd_invasoes],
-    })
-    st.bar_chart(dados.set_index("Categoria"))
+    st.write("### Invasões por Câmera")
+    if contagem_por_camera:
+        dados = pd.DataFrame(contagem_por_camera.items(), columns=["Câmera", "Invasões"])
+        st.bar_chart(dados.set_index("Câmera"))
+    else:
+        st.info("Execute o auditor para coletar dados reais.")
 
 with c2:
     st.write("### Relatório Executivo (Gemini)")
@@ -48,7 +53,7 @@ with c2:
         with st.spinner("Consultando IA Generativa..."):
             try:
                 resultado = gerar_relatorio()
-                st.success(f"Taxa de Integridade: {resultado['taxa_integridade']}% | Invasões: {resultado['invasoes']}")
+                st.success(f"{resultado['invasoes']} invasões detectadas em {resultado['data']}")
                 st.write(resultado["relatorio"])
             except Exception as e:
                 st.error(f"Erro ao chamar o Gemini: {e}")
